@@ -54,29 +54,20 @@ public class PlayerInteractions : MonoBehaviour
                     }
                 }
             }
-
-            if (hitCollider.tag == "Enemy")
+            IHittable hittable = hitCollider.GetComponent<IHittable>();
+            if (hittable != null && Time.time >= nextAttackTime)
             {
-                if (Time.time >= nextAttackTime)
+                int damage = 1;
+                if (selectedItem != CollectableType.NONE)
                 {
-                    EnemyAI enemyScript = hitCollider.GetComponent<EnemyAI>();
+                    Collectable itemData = ItemManager.Instance.GetItemByType(selectedItem);
+                    if (itemData != null) damage = itemData.damage;
+                }
 
-                        if (selectedItem == CollectableType.NONE)
-                        {
-                            enemyScript.TakeDamage(1);
-                        }
-                        else
-                        {
-                            Collectable itemData = ItemManager.Instance.GetItemByType(selectedItem);
-                            if (itemData != null)
-                            {
-                                enemyScript.TakeDamage(itemData.damage);
-                            }
-                        }
-
-                        animator.SetBool("isInteracting", true);
-                        nextAttackTime = Time.time + attackCooldown;
-
+                if (hittable.OnHit(damage))
+                {
+                    animator.SetBool("isInteracting", true);
+                    nextAttackTime = Time.time + attackCooldown;
                     Invoke(nameof(RestoreWeaponSprite), attackCooldown);
                 }
             }

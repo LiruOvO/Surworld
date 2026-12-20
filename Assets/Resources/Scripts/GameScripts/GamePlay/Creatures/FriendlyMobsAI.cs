@@ -4,7 +4,7 @@ using TMPro;
 
 //Поведінка істот, що не нападають
 
-public class FriendlyCreaturesAI : MonoBehaviour, IHittable
+public class FriendlyMobsAI : MonoBehaviour, IHittable
 {
     [Header("UI")]
     public GameObject hpUI;
@@ -28,23 +28,34 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
     private float waitTime, hitTimer, fleeTimer;
 
     public int health = 10;
-    public CollectableType dropItem = CollectableType.NONE; // що випаде після смерті
-    public int dropAmount = 1;
+    [Header("Drop on death")]
+    public DropEntry[] deathDrops;
 
     private Vector2 fleeDir;
     private float fleeRepathTimer;
+
+    public ParticleSystem deathVfx;
 
     //Підсвічення червоним, коли отримав урон
     private SpriteRenderer sprite;
     private Color baseColor;
     private Coroutine flashRoutine;
 
+    //Пасивний дроп ресурсу 
+    [Header("Periodic drop")]
+    public bool isDropping;
+    [ShowIf("isDropping")] public CollectableType periodicDropItem;
+    [ShowIf("isDropping")] public float dropIntervalMinutes = 24f;
+
+    private float dropTimer;
+
     void Start()
     {
+        dropTimer = dropIntervalMinutes * 60f;
         sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null) baseColor = sprite.color;
         if (hpText != null) hpText.text = health.ToString();
-        if (hpUI != null) hpUI.SetActive(false); 
+        if (hpUI != null) hpUI.SetActive(false);
         rb = GetComponent<Rigidbody2D>();
         anim = GetComponent<Animator>();
         startPosition = transform.position;
@@ -59,6 +70,15 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
             bool near = Vector2.Distance(transform.position, player.position) <= showHpDistance;
             if (hpUI.activeSelf != near) hpUI.SetActive(near);
         }
+        if (isDropping && state != State.Dead)
+        {
+            dropTimer -= Time.deltaTime;
+            if (dropTimer <= 0f)
+            {
+                dropTimer = dropIntervalMinutes * 60f;
+                DropPeriodicItem();
+            }
+        }
         switch (state)
         {
             case State.Patrol:
@@ -66,7 +86,7 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
                 break;
 
             case State.Hit:
-                rb.linearVelocity = Vector2.zero;
+                Move(Vector2.zero);
                 hitTimer -= Time.deltaTime;
                 if (hitTimer <= 0f)
                 {
@@ -92,6 +112,19 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
         }
     }
 
+    //Пасивний дроп предметів (опціонально)
+    void DropPeriodicItem()
+    {
+        if (periodicDropItem == CollectableType.NONE) return;
+        Collectable prefab = ItemManager.Instance.GetItemByType(periodicDropItem);
+        if (prefab == null) return;
+
+        Transform parent = GameObject.Find("Collectables")?.transform;
+        Vector3 offset = new Vector3(Random.Range(-0.3f, 0.3f), Random.Range(-0.5f, -0.2f), 0f);
+        Instantiate(prefab, transform.position + offset, Quaternion.identity, parent);
+    }
+
+    //Поведінка моба при отримані урону
     public bool OnHit(int damage)
     {
         if (state == State.Hit || state == State.Dead) return false;
@@ -109,12 +142,13 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
         state = State.Hit;
         hitTimer = hitDuration;
         isWaiting = false;
-        rb.linearVelocity = Vector2.zero;
+        Move(Vector2.zero);
         anim.SetBool("IsMoving", false);
         anim.SetTrigger("isHit");
         return true;
     }
 
+    //Підсвічування червоним при отримані урону
     IEnumerator HitFlash()
     {
         sprite.color = new Color(1f, 0.6f, 0.6f, baseColor.a);
@@ -122,14 +156,19 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
         sprite.color = baseColor;
         flashRoutine = null;
     }
-
     void Flash()
     {
         if (sprite == null) return;
         if (flashRoutine != null) StopCoroutine(flashRoutine);
         flashRoutine = StartCoroutine(HitFlash());
     }
+    void Move(Vector2 targetVelocity)
+    {
+        // 0.15 = наскільки сильно «затискає» руху назад до своєї швидкості (менше = легше штовхнути)
+        rb.linearVelocity = Vector2.Lerp(rb.linearVelocity, targetVelocity, 0.15f);
+    }
 
+    //Режим ходьби у стані спокою
     void Patrol()
     {
         if (!isWaiting)
@@ -139,7 +178,7 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
             {
                 isWaiting = true;
                 waitTime = Random.Range(2f, 3f);
-                rb.linearVelocity = Vector2.zero;
+                Move(Vector2.zero);
                 anim.SetBool("IsMoving", false);
             }
         }
@@ -149,7 +188,12 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
             if (waitTime <= 0f) { isWaiting = false; ChooseNewPatrolPoint(); }
         }
     }
+    void ChooseNewPatrolPoint()
+    {
+        patrolTarget = startPosition + Random.insideUnitCircle * patrolRadius;
+    }
 
+    //Пришвидшене пересування після отримання урону
     void Flee()
     {
         fleeRepathTimer -= Time.deltaTime;
@@ -169,23 +213,19 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
             SetAnimDirection(fleeDir);
         }
 
-        rb.linearVelocity = fleeDir * fleeSpeed;
+        Move(fleeDir * fleeSpeed);
         anim.SetBool("IsMoving", true);
     }
 
     void MoveTo(Vector2 target, float speed)
     {
         Vector2 dir = (target - (Vector2)transform.position).normalized;
-        rb.linearVelocity = dir * speed;
+        Move(dir * speed);
         SetAnimDirection(dir);
         anim.SetBool("IsMoving", true);
     }
 
-    void ChooseNewPatrolPoint()
-    {
-        patrolTarget = startPosition + Random.insideUnitCircle * patrolRadius;
-    }
-
+    //Відмальовування в редакторі радіусу патрулювання та тікання
     void OnDrawGizmos()
     {
         Vector2 c = Application.isPlaying ? startPosition : (Vector2)transform.position;
@@ -197,6 +237,7 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
         Gizmos.DrawWireSphere(c, patrolRadius * 1.5f);   // де починає тягнути додому під час втечі
     }
 
+    //Поведінка моба після закінчення хп
     void Die()
     {
         if (hpUI != null) hpUI.SetActive(false);
@@ -205,15 +246,22 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
         rb.simulated = false;
         GetComponent<Collider2D>().enabled = false;
         anim.SetBool("IsMoving", false);
-        anim.SetTrigger("isHit"); // окремої анімації смерті немає, граємо удар
+        anim.SetBool("isDead", true);
+        if (deathVfx != null) deathVfx.Play();
 
-        if (dropItem != CollectableType.NONE)
+        if (deathDrops != null)
         {
-            Collectable prefab = ItemManager.Instance.GetItemByType(dropItem);
             Transform parent = GameObject.Find("Collectables")?.transform;
-            if (prefab != null)
+            foreach (DropEntry entry in deathDrops)
             {
-                for (int i = 0; i < dropAmount; i++)
+                if (entry.item == CollectableType.NONE) continue;
+                if (Random.Range(0f, 100f) > entry.chance) continue;
+
+                Collectable prefab = ItemManager.Instance.GetItemByType(entry.item);
+                if (prefab == null) continue;
+
+                int amount = Random.Range(entry.minAmount, entry.maxAmount + 1);
+                for (int i = 0; i < amount; i++)
                 {
                     Vector3 offset = new Vector3(Random.Range(-0.5f, 0.5f), Random.Range(-0.5f, 0.2f), 0f);
                     Instantiate(prefab, transform.position + offset, Quaternion.identity, parent);
@@ -221,7 +269,11 @@ public class FriendlyCreaturesAI : MonoBehaviour, IHittable
             }
         }
 
-        Destroy(gameObject, hitDuration);
+        float deathLength = 1f; // запасне значення
+        foreach (var clip in anim.runtimeAnimatorController.animationClips)
+            if (clip.name == "Die") deathLength = clip.length; // ім'я має збігатися з назвою кліпу
+
+        Destroy(gameObject, deathLength);
     }
 
 

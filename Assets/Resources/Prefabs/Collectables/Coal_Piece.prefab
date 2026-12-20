@@ -13,9 +13,9 @@ GameObject:
   - component: {fileID: 2189390872310296810}
   - component: {fileID: 5118095898071595941}
   - component: {fileID: -2116069235082323095}
-  - component: {fileID: -3110165643087964363}
+  - component: {fileID: 3030889571233026998}
   m_Layer: 0
-  m_Name: SlimePiece
+  m_Name: Coal_Piece
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85,12 +85,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1106989654710317290, guid: f3c4e81feb0c6054dabef5c73e12bb3d, type: 3}
+  m_Sprite: {fileID: -6497758556750862045, guid: d05bdb2e965a97848b0f7a769f556686, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.16, y: 0.16}
+  m_Size: {x: 0.14, y: 0.16}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -107,15 +107,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 184447d8b2518d24d9e7224497a5be72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  type: 17
+  type: 16
   spritesForAnimation: []
-  icon: {fileID: -1106989654710317290, guid: f3c4e81feb0c6054dabef5c73e12bb3d, type: 3}
+  icon: {fileID: -6497758556750862045, guid: d05bdb2e965a97848b0f7a769f556686, type: 3}
   maxAllowed: 99
   foodToRecover: 0
   damage: 1
-  priceToSell: 1
-  priceToBuy: 5
-  localizationKey: item_slime
+  priceToSell: 3
+  priceToBuy: 15
+  localizationKey: item_coal
   isConsumable: 0
 --- !u!58 &5118095898071595941
 CircleCollider2D:
@@ -180,7 +180,7 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
---- !u!114 &-3110165643087964363
+--- !u!114 &3030889571233026998
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

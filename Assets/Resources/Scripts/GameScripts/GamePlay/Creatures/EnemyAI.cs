@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using TMPro;
 
@@ -16,7 +17,7 @@ public class EnemyAI : MonoBehaviour, IHittable
 
 
     [Header("UI")]
-    public GameObject hpUI; 
+    public GameObject hpUI;
     public TextMeshProUGUI hpText;
 
     [Header("Speed Settings")]
@@ -49,8 +50,15 @@ public class EnemyAI : MonoBehaviour, IHittable
     private float minWait = 2f;
     private float maxWait = 3f;
 
+    //Для підсвічення червоним при отримані урону
+    private SpriteRenderer sprite;
+    private Color baseColor;
+    private Coroutine flashRoutine;
+
     void Start()
-    {        
+    {
+        sprite = GetComponentInChildren<SpriteRenderer>();
+        if (sprite != null) baseColor = sprite.color;
         rb = GetComponent<Rigidbody2D>();
         startPosition = transform.position;
         patrolTarget = startPosition;
@@ -213,6 +221,7 @@ public class EnemyAI : MonoBehaviour, IHittable
         resourceAudio.Play();
         if (health <= 0) return;
         health -= amount;
+        Flash();
         hpText.text = Mathf.Max(0, health).ToString();
         if (health <= 0) Die();
     }
@@ -224,7 +233,7 @@ public class EnemyAI : MonoBehaviour, IHittable
         rb.angularVelocity = 0f;
         rb.simulated = false;
 
-       
+
         Collectable itemPrefab = ItemManager.Instance.GetItemByType(CollectableType.SLIME);
         Vector3 spawnLocation = transform.position;
         Vector3 spawnOffset = new Vector3(Random.Range(-0.3f, 0f), Random.Range(-1.3f, -1.5f), 0f);
@@ -233,7 +242,7 @@ public class EnemyAI : MonoBehaviour, IHittable
 
         GetComponent<Collider2D>().enabled = false;
         this.enabled = false;
-        Destroy(gameObject, 2.0f);        
+        Destroy(gameObject, 2.0f);
     }
     void TryAttackPlayer()
     {
@@ -250,6 +259,21 @@ public class EnemyAI : MonoBehaviour, IHittable
         }
 
         anim.SetTrigger("isAttacking"); // якщо буде анімація удару
+    }
+
+    IEnumerator HitFlash()
+    {
+        sprite.color = new Color(1f, 0.6f, 0.6f, baseColor.a);
+        yield return new WaitForSeconds(0.15f);
+        sprite.color = baseColor;
+        flashRoutine = null;
+    }
+
+    void Flash()
+    {
+        if (sprite == null) return;
+        if (flashRoutine != null) StopCoroutine(flashRoutine);
+        flashRoutine = StartCoroutine(HitFlash());
     }
 
 }

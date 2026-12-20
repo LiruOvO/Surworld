@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 3761310136557635537}
   - component: {fileID: -4280613108349191253}
   m_Layer: 0
-  m_Name: StonePickaxe
+  m_Name: Wooden_Pickaxe
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85,12 +85,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -4482896367203201399, guid: d05bdb2e965a97848b0f7a769f556686, type: 3}
+  m_Sprite: {fileID: 3404651025987517522, guid: d05bdb2e965a97848b0f7a769f556686, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.14, y: 0.16}
+  m_Size: {x: 0.16, y: 0.16}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -107,27 +107,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 184447d8b2518d24d9e7224497a5be72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  type: 2
+  type: 1
   spritesForAnimation:
-  - {fileID: 5069251789900628778, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: -4624923851132051169, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: 2512568314644469312, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: -4625513439180758755, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: 2717945031804977142, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: -2041701226668149975, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: 2681397844625316438, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: 5889364896021496802, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: 8911301270748438194, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: 1020357406306093901, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: 5284504355073958569, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  - {fileID: -1616482051708677599, guid: 8c9aaa5a1dc377e42b9eade469bc827b, type: 3}
-  icon: {fileID: -4482896367203201399, guid: d05bdb2e965a97848b0f7a769f556686, type: 3}
+  - {fileID: -3582768867960430704, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: -1217072336453439025, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: 8775652517144319227, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: -7346714851781164974, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: -6925887734033872888, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: -8507999604694196634, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: -8984320829026630559, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: 6191790684904217831, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: -4351611495106405588, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: -4663365283415034387, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: -5546818832371308766, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  - {fileID: -5395187459698883591, guid: dfbe29f4474202b4d92f19f3719606f4, type: 3}
+  icon: {fileID: 3404651025987517522, guid: d05bdb2e965a97848b0f7a769f556686, type: 3}
   maxAllowed: 1
   foodToRecover: 0
-  damage: 4
-  priceToSell: 5
-  priceToBuy: 25
-  localizationKey: tool_stone_pickaxe
+  damage: 2
+  priceToSell: 2
+  priceToBuy: 10
+  localizationKey: tool_wooden_pickaxe
   isConsumable: 0
 --- !u!50 &5736610280730762073
 Rigidbody2D:
@@ -195,7 +195,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 1, y: 1}
-    newSize: {x: 0.14, y: 0.16}
+    newSize: {x: 0.16, y: 0.16}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0

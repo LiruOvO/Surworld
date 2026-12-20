@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: -2116069235082323095}
   - component: {fileID: 3030889571233026998}
   m_Layer: 0
-  m_Name: CopperPiece
+  m_Name: Copper_Piece
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

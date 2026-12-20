@@ -4,18 +4,19 @@ using UnityEngine;
 public class Collectable : MonoBehaviour
 {
     public CollectableType type;
-    public Sprite[] spritesForAnimation;
     public Sprite icon;
     private Inventory_UI inventoryScript;
     public int maxAllowed = 100;
 
-    public int foodToRecover;
-    public int damage;
     public int priceToSell;
     public int priceToBuy;
     public string localizationKey;
 
     public bool isConsumable;
+    [ShowIf("isConsumable", true)] public int foodToRecover;
+
+    [ShowIf("isConsumable", false)] public int damage;
+    [ShowIf("isConsumable", false)] public Sprite[] spritesForAnimation;    
 
     private void Start()
     {
@@ -33,7 +34,7 @@ public class Collectable : MonoBehaviour
                 inventoryScript.Refresh();
                 Destroy(this.gameObject);
             }
-        }        
+        }
     }
 }
 
@@ -42,7 +43,9 @@ public enum CollectableType
     NONE, WOODEN_PICKAXE, STONE_PICKAXE, COPPER_PICKAXE,
     STONE, COPPER, STICK, WOOD, LEAF, BLUEBERRY,
     IRON_PICKAXE, WOODEN_AXE, STONE_AXE, COPPER_AXE, IRON_AXE, IRON, COAL,
-    SLIME, STRAWBERRY, APPLE, EGG
+    SLIME, STRAWBERRY, APPLE, EGG, CHICKEN_FEATHER, CHICKEN_MEAT
 }
+
+
 
 
